@@ -5,11 +5,11 @@ using System.Runtime.InteropServices;
 // La información general de un ensamblado se controla mediante el siguiente 
 // conjunto de atributos. Cambie estos valores de atributo para modificar la información
 // asociada con un ensamblado.
-[assembly: AssemblyTitle("RepMovilLeeChips")]
-[assembly: AssemblyDescription("")]
+[assembly: AssemblyTitle("ITS_Transit_LTR")]
+[assembly: AssemblyDescription("Lectura de tag REPUVE")]
 [assembly: AssemblyConfiguration("")]
-[assembly: AssemblyCompany("")]
-[assembly: AssemblyProduct("RepMovilLeeChips")]
+[assembly: AssemblyCompany("ITS Technologies")]
+[assembly: AssemblyProduct("ITS_Transit_LTR")]
 [assembly: AssemblyCopyright("Copyright ©  2023")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]

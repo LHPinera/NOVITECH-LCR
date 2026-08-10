@@ -1,4 +1,10 @@
 # NOVITECH-LCR
+
+## Estado canonico
+
+La rama `master` contiene la evolucion `ITS_Transit_LTR` localizada en 2026. Compila con .NET Framework 4.8 y usa los SDK de Impinj para recibir tags RFID. La cadena SQL debe proporcionarse mediante la variable de entorno `ITS_TRANSIT_SQL_CONNECTION`; el repositorio no contiene credenciales reales.
+
+Las variantes historicas `NOVITECH_LCR` y `RpvLeeTag` se conservan en ramas separadas para evitar mezclar nombres, configuraciones y cambios incompatibles.
 ### Aplicación para lectura de tags del REPUVE
 ### Autor: Luis Humberto Piñera Coronado
 ### Versión 1

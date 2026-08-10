@@ -11,15 +11,14 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using Impinj.OctaneSdk;
 
-namespace RepMovilLeeChips
+namespace Lee_Tags_REPUVE
 {
     public partial class DashBoard : Form
     {
         static ImpinjReader reader = new ImpinjReader();
         static int _chips;
-        static string SQLconstr = @"Data Source=CYBOLT-RPV-SRV\SQLEXPRESS;Initial Catalog=arcomovilrepuve;User Id=sa;Password=Admin123";
+        static string SQLconstr;
         static string Arco;
-        static int ArcoId;
         static string hostname;
 
         public DashBoard()
@@ -30,6 +29,17 @@ namespace RepMovilLeeChips
             _chips = 0;
             Arco = appSettings["Arco"];
             hostname = appSettings["IPLector"];
+            SQLconstr = Environment.GetEnvironmentVariable("ITS_TRANSIT_SQL_CONNECTION");
+            if (string.IsNullOrWhiteSpace(SQLconstr))
+            {
+                SQLconstr = appSettings["SQL_String"];
+            }
+
+            if (string.IsNullOrWhiteSpace(SQLconstr))
+            {
+                throw new ConfigurationErrorsException(
+                    "Configure ITS_TRANSIT_SQL_CONNECTION o SQL_String en el archivo de configuracion local.");
+            }
             try
             {
                 reader.Connect(hostname);
@@ -41,9 +51,6 @@ namespace RepMovilLeeChips
                 settings.Antennas.EnableAll();
                 settings.Antennas.TxPowerMax = true;
                 settings.Antennas.RxSensitivityMax = true;
-                //settings.Antennas.GetAntenna(1).IsEnabled = true;
-                //settings.Antennas.GetAntenna(1).MaxTxPower = true;
-                //settings.Antennas.GetAntenna(1).MaxRxSensitivity = true;
                 reader.ApplySettings(settings);
                 reader.TagsReported += OnTagsReported;
 
@@ -56,16 +63,19 @@ namespace RepMovilLeeChips
                 btnIniciar.Enabled = false;
 
                 reader.Start();
+                this.ttxMsg.Text = "Lector conectado y leyendo tags IP("+hostname+")";
 
 
             }
             catch (OctaneSdkException e)
             {
                 Console.WriteLine("Octane SDK excepción {0}", e.Message);
+                this.ttxMsg.Text = "Error al conectar con el lector IP(" + hostname + ")";
             }
             catch (Exception e)
             {
                 Console.WriteLine("Excepción {0}", e.Message);
+                this.ttxMsg.Text = "Error al conectar con el lector IP(" + hostname + ")";
             }
         }
 
@@ -74,11 +84,12 @@ namespace RepMovilLeeChips
         {
             Tag tag = report.Tags.Last();
 
+
             Lectura lectura = new Lectura()
             {
                 Fecha = DateTime.Now,
                 Antena = tag.AntennaPortNumber.ToString(),
-                Folio = ConvertHex(tag.Epc.ToHexString()),
+                Folio = ConvertHex(tag.Epc.ToHexString()).Substring(0, 8),
                 Contador = ++_chips
             };
 
@@ -114,7 +125,7 @@ namespace RepMovilLeeChips
 
         private void ShowData(Lectura lectura)
         {
-            tbFecha.Text = lectura.Fecha.ToShortDateString() + " - "+lectura.Fecha.ToShortTimeString();
+            tbFecha.Text = lectura.Fecha.ToShortDateString() + " - " + lectura.Fecha.ToShortTimeString();
             tbAntena.Text = lectura.Antena;
             tbFolio.Text = lectura.Folio;
             tbTotal.Text = lectura.Contador.ToString();
@@ -127,10 +138,12 @@ namespace RepMovilLeeChips
                 reader.Stop();
                 btnDetener.Enabled = false;
                 btnIniciar.Enabled = true;
+                this.ttxMsg.Text = "Lector detenido IP(" + hostname + ")";
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 Console.WriteLine("Excepcion {0}", ex.Message);
+                this.ttxMsg.Text = "Error al detener el lector IP(" + hostname + ")";
             }
         }
 
@@ -144,10 +157,12 @@ namespace RepMovilLeeChips
                 tbFecha.Text = "";
                 tbAntena.Text = "";
                 tbFolio.Text = "";
+                this.ttxMsg.Text = "Lector conectado y leyendo tags IP(" + hostname + ")";
             }
             catch (Exception ex)
             {
                 Console.WriteLine("Excepcion {0}", ex.Message);
+                this.ttxMsg.Text = "Error al iniciar el lector IP(" + hostname + ")";
             }
         }
 
@@ -170,7 +185,7 @@ namespace RepMovilLeeChips
                         Chip_Econtrado = 0,
                         Chip_Enviado = 0
                     };
-                  
+
                     try
                     {
                         SqlCommand cmdInserta = new SqlCommand("INSERT INTO Chips_Leidos (Chip_Arco, Chip_Arco_Id, Chip_Fecha, Chip_Antena, Chip_Folio, Chip_Busqueda, Chip_Econtrado, Chip_Enviado) VALUES(@par1, @par2, @par3, @par4, @par5,  @par6, @par7, @par8)", conn);
@@ -199,25 +214,29 @@ namespace RepMovilLeeChips
                 Application.Exit();
             }
         }
-    }
-    public class Lectura
-    {
-        public DateTime Fecha { get; set; }
-        public string Antena { get; set; }
-        public string Folio { get; set; }
-        public int Contador { get; set; }
-    }
 
-    public class Chip
-    {
-        public string Chip_Arco { get; set; }
-        public int Chip_Arco_Id { get; set; }
-        public DateTime Chip_Fecha { get; set; }
-        public string Chip_Antena { get; set; }
-        public string Chip_Folio { get; set; }
-        public int Chip_Busqueda { get; set; }
-        public int Chip_Econtrado { get; set; }
-        public int Chip_Enviado { get; set; }
 
+        public class Lectura
+        {
+            public DateTime Fecha { get; set; }
+            public string Antena { get; set; }
+            public string Folio { get; set; }
+            public int Contador { get; set; }
+        }
+
+        public class Chip
+        {
+            public string Chip_Arco { get; set; }
+            public int Chip_Arco_Id { get; set; }
+            public DateTime Chip_Fecha { get; set; }
+            public string Chip_Antena { get; set; }
+            public string Chip_Folio { get; set; }
+            public int Chip_Busqueda { get; set; }
+            public int Chip_Econtrado { get; set; }
+            public int Chip_Enviado { get; set; }
+
+        }
+
+       
     }
 }

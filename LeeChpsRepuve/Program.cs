@@ -4,7 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace RepMovilLeeChips
+namespace Lee_Tags_REPUVE
 {
     static class Program
     {

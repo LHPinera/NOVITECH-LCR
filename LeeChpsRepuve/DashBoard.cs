@@ -17,7 +17,7 @@ namespace RepMovilLeeChips
     {
         static ImpinjReader reader = new ImpinjReader();
         static int _chips;
-        static string SQLconstr = @"Data Source=CYBOLT-RPV-SRV\SQLEXPRESS;Initial Catalog=arcomovilrepuve;User Id=sa;Password=Admin123";
+        static string SQLconstr;
         static string Arco;
         static int ArcoId;
         static string hostname;
@@ -30,6 +30,17 @@ namespace RepMovilLeeChips
             _chips = 0;
             Arco = appSettings["Arco"];
             hostname = appSettings["IPLector"];
+            SQLconstr = Environment.GetEnvironmentVariable("NOVITECH_LCR_SQL_CONNECTION");
+            if (string.IsNullOrWhiteSpace(SQLconstr))
+            {
+                SQLconstr = appSettings["SQL_String"];
+            }
+
+            if (string.IsNullOrWhiteSpace(SQLconstr))
+            {
+                throw new ConfigurationErrorsException(
+                    "Configure NOVITECH_LCR_SQL_CONNECTION o SQL_String en el archivo de configuracion local.");
+            }
             try
             {
                 reader.Connect(hostname);
@@ -41,9 +52,6 @@ namespace RepMovilLeeChips
                 settings.Antennas.EnableAll();
                 settings.Antennas.TxPowerMax = true;
                 settings.Antennas.RxSensitivityMax = true;
-                //settings.Antennas.GetAntenna(1).IsEnabled = true;
-                //settings.Antennas.GetAntenna(1).MaxTxPower = true;
-                //settings.Antennas.GetAntenna(1).MaxRxSensitivity = true;
                 reader.ApplySettings(settings);
                 reader.TagsReported += OnTagsReported;
 
@@ -73,16 +81,18 @@ namespace RepMovilLeeChips
         private void OnTagsReported(ImpinjReader sender, TagReport report)
         {
             Tag tag = report.Tags.Last();
+            
 
             Lectura lectura = new Lectura()
             {
                 Fecha = DateTime.Now,
                 Antena = tag.AntennaPortNumber.ToString(),
-                Folio = ConvertHex(tag.Epc.ToHexString()),
+                Folio = ConvertHex(tag.Epc.ToHexString()).Substring(0,8),
                 Contador = ++_chips
             };
 
             ShowData(lectura);
+         
             GrabaChip(lectura);
 
 

@@ -3,7 +3,7 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 16
 VisualStudioVersion = 16.0.30225.117
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RepMovilLeeChips", "WindowsFormsApp1\RepMovilLeeChips.csproj", "{ACDFCBBE-D78A-4B11-893F-61164A6DF5E2}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RepMovilLeeChips", "LeeChpsRepuve\RepMovilLeeChips.csproj", "{ACDFCBBE-D78A-4B11-893F-61164A6DF5E2}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
